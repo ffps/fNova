@@ -26,6 +26,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -58,6 +60,8 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -76,10 +80,10 @@ jobs:
           mkdir -p local
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > local/release.keystore
           {
-            printf 'storeFile=local/release.keystore\\n'
-            printf 'storePassword=%s\\n' "$KEYSTORE_PASSWORD"
-            printf 'keyAlias=%s\\n' "$KEY_ALIAS"
-            printf 'keyPassword=%s\\n' "$KEY_PASSWORD"
+            printf 'storeFile=local/release.keystore\n'
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
           } > local/keystore.properties
 
       - name: Build signed release APK
