@@ -1,0 +1,6 @@
+Subtle swipe feedback and a more customizable App drawer.
+
+- Icons follow your finger slightly during vertical swipes
+- Customize the All tab name
+- Move the All tab to the end of the drawer
+- All tab options are grouped on a dedicated settings page
