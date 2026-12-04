@@ -2318,7 +2318,9 @@ class DrawerController(
         if (group.hasCustomIcon) "${group.iconPack}/${group.iconName}/${group.iconBase64?.hashCode()}" else ""
 
     private fun allTabLabel(): String =
-        binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
+        viewModel.state.value.prefs.drawerAllTabName.ifBlank {
+            binding.root.context.getString(R.string.drawer_all)
+        } + if (hiddenAppsShown) "*" else ""
 
     // The bar's tabs in order: All, Work, the group tabs (none while the bar
     // is off), Private. Added unselected; see rebuildTabs.
@@ -2337,9 +2339,10 @@ class DrawerController(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        if (all) {
+        fun addAll() {
             add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
         }
+        if (all && !viewModel.state.value.prefs.drawerAllTabAtEnd) addAll()
         if (work) {
             add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
         }
@@ -2351,6 +2354,7 @@ class DrawerController(
         if (private) {
             add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
         }
+        if (all && viewModel.state.value.prefs.drawerAllTabAtEnd) addAll()
     }
 
     private fun rebuildTabs(prefs: LauncherPrefs) {
@@ -2364,7 +2368,8 @@ class DrawerController(
         val tabsOff = tabBarMode == DrawerTabBar.NONE
         val hideAll = prefs.drawerHideAllTab && groups.isNotEmpty() && !tabsOff
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
-            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
+            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}|" +
+            "${prefs.drawerAllTabName}|${prefs.drawerAllTabAtEnd}"
         if (key == renderedTabsKey) return
         renderedTabsKey = key
         // A dragged tab and the ones it moved stay offset until here, where
