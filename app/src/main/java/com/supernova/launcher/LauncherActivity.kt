@@ -5061,12 +5061,17 @@ class LauncherActivity :
         // can't also tap it.
         var swiped = false
         val hold = inFolder?.let { FolderTileSwipeHold(view, claimsUp, claimsDown) }
+        val touchSlop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop
+        val damping = 0.3f
+        val maxShiftPx = 24f * view.resources.displayMetrics.density
         view.setOnTouchListener { v, event ->
             // In an open folder the grid is held off until the finger has
             // gone one way.
             hold?.onTouch(v, event)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    v.animate().cancel()
+                    v.translationY = 0f
                     startY = event.rawY
                     startX = event.rawX
                     swiped = false
@@ -5074,18 +5079,33 @@ class LauncherActivity :
                     // or the drawer pull.
                     if (hold == null) claimHomeSwipe(claimsUp, claimsDown)
                 }
-                // Decided as the finger crosses the home swipe's distance,
-                // not on the lift: waiting for the lift needed twice that
-                // distance, and a short flick still inside the icon read
-                // as a tap, a slow one as a long-press.
-                // The lift too, for a flick whose last move fell just short.
+                // Follow the finger only until the swipe is recognised. The
+                // small, damped shift is feedback, not an icon drag.
                 MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (!swiped) {
+                    val dy = event.rawY - startY
+                    if (abs(dy) > touchSlop) {
+                        v.translationY = (dy * damping).coerceIn(-maxShiftPx, maxShiftPx)
+                    }
+                    // Decided as the finger crosses the home swipe's distance,
+                    // not on the lift: waiting for the lift needed twice that
+                    // distance, and a short flick still inside the icon read
+                    // as a tap, a slow one as a long-press.
+                    // The lift too, for a flick whose last move fell just short.
                     val up = iconSwipeAt(event.rawX - startX, startY - event.rawY, claimsUp, claimsDown)
                     if (up != null) {
                         swiped = true
                         runIconSwipe(v, event, item, up, inFolder)
                     }
                 }
+            }
+            if (event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL
+            ) {
+                v.animate().cancel()
+                v.animate()
+                    .translationY(0f)
+                    .setDuration(150)
+                    .start()
             }
             swiped
         }
