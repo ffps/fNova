@@ -197,6 +197,10 @@
     <string name="drawer_work_tab">Separate Work tab</string>
     <string name="drawer_default_tab">Default tab</string>
     <string name="drawer_hide_all_tab">Hide the All tab</string>
+    <string name="drawer_all_tab">All tab</string>
+    <string name="drawer_all_tab_name">All tab name</string>
+    <string name="drawer_all_tab_name_hint">All</string>
+    <string name="drawer_all_tab_at_end">Display at the end</string>
     <string name="edit">Edit</string>
     <string name="hide_label">Hide label</string>
     <string name="change_icon">Change icon</string>
