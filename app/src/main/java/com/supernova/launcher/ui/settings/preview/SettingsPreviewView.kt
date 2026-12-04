@@ -1376,10 +1376,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         // All, Work and the group tabs, each with the group id it stands for.
         val all = !prefs.drawerHideAllTab || groups.isEmpty()
         val glyph = com.supernova.launcher.ui.TabIcons
+        val allEntry = Triple(
+            null,
+            prefs.drawerAllTabName.ifBlank { context.getString(R.string.drawer_all) }
+        ) { glyph.glyph(context, glyph.ALL) }
         val entries = buildList {
-            if (all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
+            if (all && !prefs.drawerAllTabAtEnd) add(allEntry)
             if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
             groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
+            if (all && prefs.drawerAllTabAtEnd) add(allEntry)
         }
         val content = prefs.drawerTabContent
         entries.forEach { (_, label, icon) ->
