@@ -533,6 +533,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             pickDesktopGrid = ::showDesktopGridDialog,
             editSearchChips = ::showSearchChipsEditor,
+            editAllTabName = ::showAllTabNameDialog,
             pickDrawerGrid = ::showDrawerGridDialog,
             editFolderIcon = ::showFolderIconEditor,
             editBadgedApps = ::showBadgedAppsPicker,
@@ -918,7 +919,8 @@ class SettingsActivity : AppCompatActivity() {
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
-        R.string.drawer_groups to R.string.settings_section_drawer
+        R.string.drawer_groups to R.string.settings_section_drawer,
+        R.string.drawer_all_tab to R.string.settings_section_drawer
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1404,6 +1406,22 @@ class SettingsActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(this, R.string.palette_seed_invalid, Toast.LENGTH_SHORT).show()
                 }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAllTabNameDialog() {
+        val input = EditText(this).apply {
+            hint = getString(R.string.drawer_all_tab_name_hint)
+            setText(viewModel.state.value.prefs.drawerAllTabName)
+            setSingleLine()
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.drawer_all_tab_name)
+            .setView(com.supernova.launcher.ui.DialogField.wrap(input))
+            .setPositiveButton(R.string.save) { _, _ ->
+                viewModel.set(Pref.drawerAllTabName, input.text?.toString().orEmpty().trim())
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
