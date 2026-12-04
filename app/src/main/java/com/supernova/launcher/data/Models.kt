@@ -308,6 +308,10 @@ data class LauncherPrefs(
     // implicit All tab is suppressed once groups exist.
     val drawerDefaultTab: String = "",
     val drawerHideAllTab: Boolean = false,
+    // Empty keeps the built-in "All" label.
+    val drawerAllTabName: String = "",
+    // Keep the implicit All tab after Work, group and Private tabs.
+    val drawerAllTabAtEnd: Boolean = false,
     val labelSize: Int = 12,
     // Per-context (dock/drawer/folder) label overrides as one JSON document
     // (see ui/LabelConfig); "" = every context inherits the desktop labels.
