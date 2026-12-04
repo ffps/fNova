@@ -83,6 +83,7 @@ object SettingsCatalogue {
         val editHomeButton: () -> Unit = {},
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
+        val editAllTabName: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
         val editFolderIcon: () -> Unit = {},
@@ -975,11 +976,11 @@ object SettingsCatalogue {
                     },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
                 ),
-                SettingItem.Toggle(
-                    R.string.drawer_hide_all_tab,
-                    get = { it.drawerHideAllTab },
-                    set = { viewModel.set(Pref.drawerHideAllTab, it) },
-                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
+                SettingItem.Row(
+                    R.string.drawer_all_tab,
+                    subtitle = { context.getString(R.string.drawer_all_tab_summary) },
+                    onClick = { actions.openSection(R.string.drawer_all_tab) },
+                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
                 ),
                 SettingItem.Row(
                     R.string.hidden_apps,
@@ -1048,6 +1049,29 @@ object SettingsCatalogue {
                     R.string.drawer_auto_close,
                     get = { it.drawerAutoClose },
                     set = { viewModel.set(Pref.drawerAutoClose, it) }
+                )
+            )
+        ),
+        SettingsSection(
+            R.string.drawer_all_tab,
+            listOf(
+                SettingItem.Row(
+                    R.string.drawer_all_tab_name,
+                    subtitle = { prefs ->
+                        prefs.drawerAllTabName.ifBlank { context.getString(R.string.drawer_all) }
+                    },
+                    onClick = actions.editAllTabName
+                ),
+                SettingItem.Toggle(
+                    R.string.drawer_hide_all_tab,
+                    get = { it.drawerHideAllTab },
+                    set = { viewModel.set(Pref.drawerHideAllTab, it) },
+                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
+                ),
+                SettingItem.Toggle(
+                    R.string.drawer_all_tab_at_end,
+                    get = { it.drawerAllTabAtEnd },
+                    set = { viewModel.set(Pref.drawerAllTabAtEnd, it) }
                 )
             )
         ),
