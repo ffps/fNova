@@ -198,6 +198,7 @@
     <string name="drawer_default_tab">Default tab</string>
     <string name="drawer_hide_all_tab">Hide the All tab</string>
     <string name="drawer_all_tab">All tab</string>
+    <string name="drawer_all_tab_summary">Name, visibility and position</string>
     <string name="drawer_all_tab_name">All tab name</string>
     <string name="drawer_all_tab_name_hint">All</string>
     <string name="drawer_all_tab_at_end">Display at the end</string>
