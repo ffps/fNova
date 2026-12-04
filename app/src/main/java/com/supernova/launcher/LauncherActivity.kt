@@ -5061,6 +5061,7 @@ class LauncherActivity :
         // can't also tap it.
         var swiped = false
         val hold = inFolder?.let { FolderTileSwipeHold(view, claimsUp, claimsDown) }
+        var shifted = false
         val touchSlop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop
         val damping = 0.3f
         val maxShiftPx = 24f * view.resources.displayMetrics.density
@@ -5072,6 +5073,7 @@ class LauncherActivity :
                 MotionEvent.ACTION_DOWN -> {
                     v.animate().cancel()
                     v.translationY = 0f
+                    shifted = false
                     startY = event.rawY
                     startX = event.rawX
                     swiped = false
@@ -5085,6 +5087,7 @@ class LauncherActivity :
                     val dy = event.rawY - startY
                     if (abs(dy) > touchSlop) {
                         v.translationY = (dy * damping).coerceIn(-maxShiftPx, maxShiftPx)
+                        shifted = true
                     }
                     // Decided as the finger crosses the home swipe's distance,
                     // not on the lift: waiting for the lift needed twice that
@@ -5098,14 +5101,15 @@ class LauncherActivity :
                     }
                 }
             }
-            if (event.actionMasked == MotionEvent.ACTION_UP ||
-                event.actionMasked == MotionEvent.ACTION_CANCEL
+            if (shifted && (event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL)
             ) {
                 v.animate().cancel()
                 v.animate()
                     .translationY(0f)
                     .setDuration(150)
                     .start()
+                shifted = false
             }
             swiped
         }
