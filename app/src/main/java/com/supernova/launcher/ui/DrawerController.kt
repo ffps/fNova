@@ -2429,8 +2429,11 @@ class DrawerController(
         // from before ids).
         val defaultId = prefs.drawerDefaultTab.takeIf { it.isNotEmpty() }
         val target = kept
-            ?: defaultId?.let { id -> indexOf { it is DrawerGroup && it.id == id } }
-            ?: 0
+            ?: if (defaultId == null) {
+                indexOf { it == null } ?: 0
+            } else {
+                indexOf { it is DrawerGroup && it.id == defaultId } ?: 0
+            }
         rebuildingTabs = true
         try {
             tabs.getTabAt(target)?.select()
